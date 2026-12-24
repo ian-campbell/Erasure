@@ -102,6 +102,19 @@ async function inChrome(url, batches, fn, windowHeight = 800) {
           "(function (e) { e.value = " + JSON.stringify(value) + '; e.dispatchEvent(new Event("input", { bubbles: true })); })' +
             "(document.getElementById(" + JSON.stringify(field) + "))"
         );
+      // a press of the mouse, `across` of the way along the element: Chrome itself works out what is under it
+      popup.press = async (selector, across = 0.5) => {
+        const at = await popup.evaluate(
+          "(function (box) { return [box.left + box.width * " + across + ", box.top + box.height / 2]; })" +
+            "(document.querySelector(" + JSON.stringify(selector) + ").getBoundingClientRect())"
+        );
+        for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
+          const moving = type === "mouseMoved";
+          await popup.send("Input.dispatchMouseEvent", {
+            type, x: at[0], y: at[1], button: moving ? "none" : "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: moving ? 0 : 1,
+          });
+        }
+      };
       await until("the popup to be ready", 10000, async () => (await popup.cards()).length > 0);
       return popup;
     }
@@ -113,7 +126,12 @@ async function inChrome(url, batches, fn, windowHeight = 800) {
           " pagesLoaded: T.page.nextBatch," +
           " firstClickAt: T.page.clicks.length ? performance.timeOrigin + T.page.clicks[0].t : null })"
       );
-    await fn({ page, openPopup, downloads });
+    // the addresses of the open tabs (Chrome lists the open popup as one: left out)
+    const tabs = async () =>
+      (await chrome.send("Target.getTargets", { filter: [{ type: "tab" }] })).targetInfos
+        .map((target) => target.url)
+        .filter((address) => !address.startsWith("chrome-extension:"));
+    await fn({ page, openPopup, downloads, tabs });
   } finally {
     await chrome.close();
     fs.rmSync(folder, { recursive: true, force: true });
@@ -288,6 +306,35 @@ test("not offered on the main activity feed, nor started on what is left of it",
     await until("the result", 20000, async () => (await popup.cards()).includes("resultCard"));
     assert.match(await popup.text("resultLines"), /Reload the page/);
     assert.equal((await page.seen()).clicks, 0, "delete clicks");
+  });
+});
+
+test("a press anywhere on a row opens its page; Only delete some comes into view", async () => {
+  await inChrome(COMMENTS, GIVEAWAYS, async ({ openPopup, tabs }) => {
+    const popup = await openPopup();
+    const before = await tabs();
+    // the row of the page the tab is showing has nothing to open
+    await popup.press('#pages li[data-kind="comments"]', 0.05);
+    await sleep(500);
+    assert.deepEqual(await tabs(), before, "tabs after a press on this tab's row");
+
+    // with the panel open the popup is higher than Chrome lets one get: the panel is scrolled into view
+    await popup.press("#filters summary");
+    await until("the panel to open", 5000, () => popup.evaluate("document.getElementById('filters').open"));
+    await sleep(300);
+    const view = await popup.evaluate(
+      "({ high: innerHeight, all: document.documentElement.scrollHeight," +
+        " preview: Math.round(document.getElementById('previewHint').getBoundingClientRect().bottom) })"
+    );
+    assert.ok(view.all > view.high, "the popup is " + view.high + " high and holds " + view.all + ": nothing to scroll");
+    assert.ok(view.preview <= view.high, "Preview and its hint end at " + view.preview + " of " + view.high);
+
+    // the far left of another row, nowhere near the word Open
+    await popup.evaluate("window.scrollTo(0, 0)");
+    await popup.press('#pages li[data-kind="live_chat"]', 0.05);
+    const wanted = "https://www.youtube.com/feed/history/live_chat_history";
+    await until("the live chat history in a new tab", 10000, async () => (await tabs()).includes(wanted));
+    assert.deepEqual((await tabs()).sort(), before.concat(wanted).sort(), "tabs after a press on another row");
   });
 });
 

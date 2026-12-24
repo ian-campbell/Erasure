@@ -59,25 +59,91 @@
     }
   });
 
-  T.test("anywhere else there is nothing to press but Open", async function () {
+  var OPENS = {
+    comments: "https://www.youtube.com/feed/history/comment_history",
+    live_chat: "https://www.youtube.com/feed/history/live_chat_history",
+    posts: "https://myactivity.google.com/page?utm_source=my-activity&hl=en&page=youtube_posts_activity",
+  };
+
+  function row(kind) {
+    return P.doc.querySelector('#pages li[data-kind="' + kind + '"]');
+  }
+
+  T.test("anywhere else there is nothing to press but the three rows", async function () {
     var elsewhere = [P.FEED, "https://www.youtube.com/feed/history/comment_history", "https://example.com/", undefined];
     for (var i = 0; i < elsewhere.length; i++) {
       await P.open({ url: elsewhere[i] });
       T.eq(P.cards(), ["offPage"], "cards on " + elsewhere[i]);
     }
-    var buttons = P.doc.querySelectorAll("#pages .open");
+    var buttons = P.doc.querySelectorAll("#pages button");
+    T.eq(buttons.length, 3, "buttons in the list");
     for (var b = 0; b < buttons.length; b++) {
+      T.eq(buttons[b].disabled, false, "row " + b + " is switched off");
       buttons[b].click();
     }
     T.eq(
       P.calls,
       [
-        { what: "create", url: "https://www.youtube.com/feed/history/comment_history" },
-        { what: "create", url: "https://www.youtube.com/feed/history/live_chat_history" },
-        { what: "create", url: "https://myactivity.google.com/page?utm_source=my-activity&hl=en&page=youtube_posts_activity" },
+        { what: "create", url: OPENS.comments },
+        { what: "create", url: OPENS.live_chat },
+        { what: "create", url: OPENS.posts },
       ],
-      "what the Open buttons did"
+      "what the rows did"
     );
+  });
+
+  T.test("a click anywhere on a row opens that row's page", async function () {
+    await P.open({ url: P.FEED });
+    for (var kind in OPENS) {
+      var box = row(kind).getBoundingClientRect();
+      var words = row(kind).querySelector(".open").getBoundingClientRect();
+      // near each corner (the list's own corners are round), in the middle, and on the word "Open"
+      var spots = {
+        "top left": [box.left + 5, box.top + 5],
+        "top right": [box.right - 5, box.top + 5],
+        "bottom left": [box.left + 5, box.bottom - 5],
+        "bottom right": [box.right - 5, box.bottom - 5],
+        "middle": [box.left + box.width / 2, box.top + box.height / 2],
+        "Open": [words.left + words.width / 2, words.top + words.height / 2],
+      };
+      T.ok(box.width > 350 && box.height >= 40, "the " + kind + " row is " + box.width + " by " + box.height);
+      for (var where in spots) {
+        var hit = P.doc.elementFromPoint(spots[where][0], spots[where][1]);
+        // to the row's one button, that is: the pointer and the highlight follow it
+        T.ok(hit && hit.closest("button") === row(kind).querySelector("button"), "the " + where + " of the " + kind + " row belongs to " + (hit && hit.outerHTML.slice(0, 60)));
+        P.calls = [];
+        hit.click();
+        T.eq(P.calls, [{ what: "create", url: OPENS[kind] }], "a click on the " + where + " of the " + kind + " row");
+      }
+    }
+  });
+
+  T.test("the row of the page this tab shows opens nothing", async function () {
+    await P.open({ url: P.LIVE_CHAT });
+    T.eq(row("live_chat").querySelector(".chip").textContent, "this tab", "what the row says");
+    T.eq(
+      Array.prototype.map.call(P.doc.querySelectorAll("#pages button"), function (button) {
+        return button.disabled;
+      }),
+      [false, true, false],
+      "rows switched off"
+    );
+    // through the button, and past it: a click on the row itself
+    row("live_chat").querySelector(".label").click();
+    row("live_chat").querySelector("button").click();
+    row("live_chat").click();
+    T.eq(P.calls, [], "what clicks on this tab's row did");
+    row("comments").click();
+    T.eq(P.calls, [{ what: "create", url: OPENS.comments }], "what a click on another row did");
+  });
+
+  T.test("a double click on a row opens one tab", async function () {
+    await P.open({ url: P.FEED });
+    var label = row("posts").querySelector(".label");
+    [1, 2, 3].forEach(function (count) {
+      label.dispatchEvent(new P.win.MouseEvent("click", { bubbles: true, cancelable: true, detail: count }));
+    });
+    T.eq(P.calls, [{ what: "create", url: OPENS.posts }], "what three clicks in a row did");
   });
 
   T.test("the tab moves on while the popup is open", async function () {
@@ -238,6 +304,51 @@
     await P.open({ form: { include: "giveaway", exclude: "", after: "", before: "", exportCsv: false } });
     T.eq(P.el("filters").open, true, "the filter panel is open");
     T.eq(P.text("deleteButton"), "Delete matching comments\u2026", "Delete button");
+  });
+
+  // ---- Chrome lets a popup get 600px high, and the open panel needs more ----
+
+  // how far down the popup's window an element ends
+  function endOf(id) {
+    return Math.round(P.el(id).getBoundingClientRect().bottom);
+  }
+
+  T.test("Only delete some, opened by hand, comes into view down to Preview", async function () {
+    await P.open();
+    T.eq(P.win.innerHeight, 600, "height of the popup's window in this test");
+    T.eq(P.win.scrollY, 0, "scrolled at first");
+    P.doc.querySelector("#filters summary").click();
+    await T.sleep(50);
+    T.eq(P.el("filters").open, true, "the panel is open");
+    T.ok(P.doc.documentElement.scrollHeight > 600, "the popup is now " + P.doc.documentElement.scrollHeight + " high: there is something to scroll");
+    T.ok(endOf("previewButton") <= 600 && endOf("previewHint") <= 600, "Preview ends at " + endOf("previewButton") + ", its hint at " + endOf("previewHint"));
+    T.ok(P.el("deleteButton").getBoundingClientRect().top >= 0, "the Delete button starts at " + P.el("deleteButton").getBoundingClientRect().top);
+    P.doc.querySelector("#filters summary").click();
+    await T.sleep(50);
+    T.eq([P.el("filters").open, P.win.scrollY], [false, 0], "open, scrolled after closing it again");
+  });
+
+  T.test("with remembered filters the popup starts at its top and shows that it scrolls", async function () {
+    await P.open({ form: { include: "giveaway", exclude: "thanks", after: "", before: "2024-01-01", exportCsv: true } });
+    await T.sleep(50);
+    T.eq([P.el("filters").open, P.win.scrollY], [true, 0], "open, scrolled");
+    T.ok(endOf("previewButton") > 600, "Preview ends at " + endOf("previewButton") + ": this test needs it out of sight");
+    var page = P.doc.documentElement;
+    // the bar is always drawn; nothing is behind it, and nothing can be pushed sideways
+    T.eq(P.win.innerWidth - page.clientWidth, 8, "width of the scroll bar");
+    ["pages", "actionCard", "filters"].forEach(function (id) {
+      var box = P.el(id).getBoundingClientRect();
+      T.ok(box.left >= 8 && box.right <= page.clientWidth - 8, id + " reaches from " + box.left + " to " + box.right + " of " + page.clientWidth);
+    });
+    T.eq(P.win.getComputedStyle(page).overflowX, "hidden", "sideways scrolling");
+    // and without the panel there is no bar and nothing to scroll
+    P.el("filters").open = false;
+    await T.sleep(50);
+    T.eq([P.win.innerWidth - page.clientWidth, page.scrollHeight <= 600], [0, true], "bar, fits, with the panel closed");
+    // only a click by hand moves the popup: opened any other way it stays where it is
+    P.el("filters").open = true;
+    await T.sleep(50);
+    T.eq([P.el("filters").open, P.win.scrollY], [true, 0], "open, scrolled after the panel was opened without a click");
   });
 
   // ---- when a start goes wrong ----

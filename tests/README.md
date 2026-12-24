@@ -26,10 +26,10 @@ resolved, and delete items only from a stand-in for Google's history page.
   with a fake `chrome.*` API (`pages/popup-host.js`), some of them together
   with the real `script.js`.
 - **extension** (`extension-tests.js`): the whole extension, loaded into
-  Chrome and started from its toolbar icon, with Chrome's own permissions,
-  script injection, messaging, downloads and Back button. The tab believes it
-  is on `myactivity.google.com`, but every request is answered from `pages/`.
-  These run in real time, so there are only a few.
+  Chrome and started from its toolbar icon, with Chrome's own popup window,
+  permissions, script injection, messaging, downloads and Back button. The
+  tab believes it is on `myactivity.google.com`, but every request is
+  answered from `pages/`. These run in real time, so there are only a few.
 
 ## The stand-in page
 

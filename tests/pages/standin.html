@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>My Activity stand-in</title>
+    <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; }
+    #top { height: 56px; padding: 8px; }
+    c-wiz { display: block; }
+    [role="listitem"] { min-height: 96px; padding: 8px; border-bottom: 1px solid #ddd; }
+    #permanent { position: fixed; left: 0; bottom: 0; padding: 6px; background: #eee; }
+    .standin-consent { position: fixed; top: 80px; left: 80px; padding: 12px; background: #fff; border: 1px solid #888; }
+    </style>
+</head>
+<body>
+    <!-- the two decoys of the live page: a button with the delete button's class outside any
+         card, and a dialog that is always visible and has no buttons -->
+    <header id="top">
+        <span>My Activity (stand-in, nothing here is Google's)</span>
+        <button id="extra" class="VfPpkd-Bz112c-LgbsSe" aria-label="Main menu" type="button"><svg width="16" height="16"></svg></button>
+    </header>
+    <div id="permanent" role="dialog" aria-label="Account">Signed in as someone <a>Manage</a></div>
+    <main><div id="list" role="list"></div></main>
+
+    <script src="/tests/pages/common.js"></script>
+    <script src="/tests/pages/standin.js"></script>
+    <script src="/tests/pages/script-tests.js"></script>
+    <script src="/tests/pages/random-tests.js"></script>
+    <script>T.run();</script>
+</body>
+</html>

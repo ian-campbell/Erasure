@@ -1,116 +1,225 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
+    <title>YouTube Comment Deleter</title>
     <style>
+    :root {
+        color-scheme: dark;
+        --bg: #212121;
+        --panel: #2d2d2d;
+        --line: #424242;
+        --text: #f3f3f3;
+        --muted: #a9a9a9;
+        --blue: #7fb0ff;
+        --blue-fill: #4688f1;
+        --red: #d93a2f;
+    }
+    * { box-sizing: border-box; }
     body {
-        background-color: #212121;
-        width:400px;
-        height:auto;
-    }
-    .status-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        background-color: #333;
-        border-radius: 8px;
-        margin: 10px;
-        padding: 8px 12px;
-        font-family: sans-serif;
-        font-size: 13px;
-    }
-    #statusText {
-        color: #ffffff;
-        overflow-wrap: anywhere;
-    }
-    #stopButton {
-        background-color: #c62828;
-        border-radius: 8px;
-        height: auto;
-        width: auto;
-        padding: 6px 14px;
         margin: 0;
-        font-size: 13px;
-        box-shadow: none;
-        flex-shrink: 0;
+        padding: 0 0 2px;
+        width: 360px;
+        background-color: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    button {
-        background-color: #4688f1;
-        color: white;
-        border-radius: 15px;
-        height: 100px;
-        width: 120px;
-        padding: 10px;
-        margin: 10px;
-        font-size: 16px;
-        box-shadow: 0px 0px 5px 1px rgba(25, 25, 25, 0.5);
-        outline: 2px;
-    }
-    button:hover{
-        filter: brightness(1.50);
-        cursor:pointer;
-    }
-    button:active{
-        opacity: .7;
-    }
-    
+    [hidden] { display: none !important; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .45; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-    .content {
-        padding: 0 18px;
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.2s ease-out;
-        background-color: #f1f1f1;
-    }
+    .top { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
+    .top img { width: 20px; height: 20px; }
+    .top h1 { margin: 0; font-weight: 600; font-size: 14px; flex: 1; }
 
+    .pages { list-style: none; margin: 0 14px; padding: 0; border: 1px solid var(--line);
+        border-radius: 8px; overflow: hidden; background: var(--panel); }
+    .pages li { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 38px;
+        border-top: 1px solid var(--line); }
+    .pages li:first-child { border-top: 0; }
+    .pages .label { flex: 1; }
+    .pages .open { background: none; border: 0; padding: 4px 0; color: var(--blue); font-size: 12.5px; }
+    .pages .open:hover { text-decoration: underline; }
+    .pages li.here { box-shadow: inset 3px 0 0 var(--blue-fill); background: #323946; }
+    .chip { font-size: 11px; color: #d5e4ff; background: rgba(70, 136, 241, .28); border-radius: 999px;
+        padding: 1px 8px; }
 
-    .collapsible {
-        position: relative;
-        background-color: #eee;
-        color: #444;
-        border-style:groove;
-        border-radius: 5px;
-        height: 35px;
-        padding: 10px;
-        margin: 10px;
-        font-size:14px;
-        outline: 2px;
-    }
-    
-    .flex-container {
-        display: flex;
-    }
+    .hint { color: var(--muted); font-size: 12px; margin: 8px 2px 0; }
+    .off-page { margin: 12px 16px 0; font-size: 12.5px; color: #dcdcdc; }
+    .error { color: #ff8a80; font-size: 12.5px; margin: 10px 0 0; }
 
-    .flex-container > div {
-        background-color: #f1f1f1;
-        margin: 10px;
-        padding: 20px;
-        font-size: 30px;
-    }
+    .btn { display: block; width: 100%; border: 0; border-radius: 8px; padding: 11px 12px;
+        font-weight: 600; font-size: 14px; color: #fff; text-align: center; }
+    .btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn:active:not(:disabled) { opacity: .8; }
+    .btn.danger { background: var(--red); }
+    .btn.ghost { background: transparent; border: 1px solid #5a5a5a; color: var(--text); }
+    .btn.stop { width: auto; flex: none; padding: 7px 18px; font-size: 13px; background: transparent;
+        border: 1px solid var(--red); color: #ff8a80; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row .btn { flex: 1; padding: 9px 10px; font-size: 13px; }
+    .row .btn.stop { flex: none; }
+    .grow { flex: 1; }
+
+    .action { margin: 12px 14px 0; }
+
+    .confirm { margin: 12px 14px 0; border: 1px solid var(--red); border-radius: 8px; padding: 12px;
+        background: rgba(217, 58, 47, .12); }
+    .confirm strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .confirm p { margin: 4px 0 10px; color: #dcdcdc; font-size: 12.5px; }
+    .confirm ul { margin: 4px 0 0; padding: 0 0 0 16px; font-size: 12.5px; overflow-wrap: anywhere; }
+
+    .progress { margin: 12px 14px 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+        background: var(--panel); }
+    .progress .big { font-size: 24px; font-weight: 700; line-height: 1.15; }
+    .meta { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+    .bar { height: 4px; border-radius: 2px; background: #474747; margin: 10px 0 12px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 36%; background: var(--blue-fill); border-radius: 2px;
+        animation: slide 1.6s ease-in-out infinite alternate; }
+    @keyframes slide { from { margin-left: 0; } to { margin-left: 64%; } }
+    @media (prefers-reduced-motion: reduce) { .bar i { animation: none; margin-left: 32%; } }
+
+    .result { margin: 12px 14px 0; padding: 9px 11px; border-radius: 8px; font-size: 12.5px;
+        background: rgba(70, 136, 241, .16); border: 1px solid rgba(70, 136, 241, .45);
+        overflow-wrap: anywhere; }
+    .result.bad { background: rgba(217, 58, 47, .12); border-color: var(--red); }
+    .result b { display: block; font-size: 13.5px; }
+    .result ul { margin: 4px 0 0; padding: 0 0 0 16px; color: #dcdcdc; }
+    .result li::first-letter { text-transform: uppercase; }
+
+    .filters { margin: 12px 14px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    .filters summary { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer;
+        list-style: none; border-radius: 8px; }
+    .filters summary::-webkit-details-marker { display: none; }
+    .filters summary .t { flex: 1; font-weight: 600; }
+    .filters summary .count { color: var(--blue); font-size: 12px; }
+    .filters summary::after { content: ""; width: 7px; height: 7px; margin: 0 3px 0 2px; flex: none;
+        border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+    .filters[open] summary::after { transform: rotate(45deg); margin-top: -4px; }
+    .filters .body { padding: 2px 12px 12px; border-top: 1px solid var(--line); }
+    .field { margin-top: 10px; min-width: 0; }
+    .field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .field input { display: block; width: 100%; background: #1b1b1b; border: 1px solid var(--line);
+        border-radius: 6px; padding: 6px 9px; color: var(--text); font: inherit; font-size: 12.5px;
+        min-height: 31px; }
+    .field input::placeholder { color: #7c7c7c; }
+    .two { display: flex; gap: 8px; }
+    .two .field { flex: 1; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; }
+    .check input { margin: 0; accent-color: var(--blue-fill); }
+    .filters .row { margin-top: 12px; }
+    .linkish { background: none; border: 0; padding: 6px 4px; color: var(--blue); font-size: 12.5px; flex: none; }
+    .linkish:hover:not(:disabled) { text-decoration: underline; }
+    .result .linkish { display: block; padding: 6px 0 0; }
+
+    .foot { display: flex; justify-content: space-between; padding: 11px 16px 10px; color: #8d8d8d;
+        font-size: 11.5px; }
+    .foot a { color: inherit; }
     </style>
-
-
 </head>
 
 <body>
-    <div class="status-bar">
-        <span id="statusText">Idle</span>
-        <button id="stopButton">Stop</button>
-    </div>
-    <div class="flex-container">
-        <button style="width: 50%" id="commentHistory"><div>Click to navigate to your Comment history</div></button>
-        <button style="width: 50%" class="delete" id="deleteCommentHistory"><div>Click to delete all Comments</div></button>
-    </div>
-    <div class="flex-container">
-        <button style="width: 50%"  id="liveChats"><div>Click to navigate to your Live Chat history</div></button>
-        <button style="width: 50%"  class="delete" id="deleteLiveChats"><div>Click to delete all Live Chats</div></button>
-    </div>
-    <div class="flex-container">
-        <button style="width: 50%"  id="communityPosts"><div>Click to navigate to your Community Post history</div></button>
-        <button style="width: 50%"  class="delete" id="deleteCommunityPosts"><div>Click to delete all Community Posts</div></button>
-    </div>    
+    <header class="top">
+        <img src="images/logo_128.png" alt="">
+        <h1>YouTube Comment Deleter</h1>
+    </header>
+
+    <ul class="pages" id="pages">
+        <li data-kind="comments">
+            <span class="label">Comments</span>
+            <span class="chip" hidden></span>
+            <button class="open" type="button" aria-label="Open your comment history">Open &#8599;</button>
+        </li>
+        <li data-kind="live_chat">
+            <span class="label">Live chats</span>
+            <span class="chip" hidden></span>
+            <button class="open" type="button" aria-label="Open your live chat history">Open &#8599;</button>
+        </li>
+        <li data-kind="posts">
+            <span class="label">Community posts</span>
+            <span class="chip" hidden></span>
+            <button class="open" type="button" aria-label="Open your community post history">Open &#8599;</button>
+        </li>
+    </ul>
+
+    <p class="off-page" id="offPage" hidden>
+        Open one of your history pages above. When it has loaded, click this icon again to delete from it.
+    </p>
+
+    <section class="progress" id="progressCard" aria-live="polite" hidden>
+        <div class="big" id="progressBig"></div>
+        <div class="meta" id="progressMeta"></div>
+        <div class="bar"><i></i></div>
+        <div class="row">
+            <span class="meta grow">You can close this popup, but keep the tab in front.</span>
+            <button class="btn stop" id="stopButton" type="button">Stop</button>
+        </div>
+    </section>
+
+    <section class="result" id="resultCard" aria-live="polite" hidden>
+        <b id="resultTitle"></b>
+        <ul id="resultLines"></ul>
+        <button class="linkish" id="englishButton" type="button" hidden>Reload this page in English</button>
+    </section>
+
+    <section class="confirm" id="confirmCard" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmFilters confirmBody" hidden>
+        <strong id="confirmTitle"></strong>
+        <ul id="confirmFilters" hidden></ul>
+        <p id="confirmBody"></p>
+        <div class="row">
+            <button class="btn ghost" id="confirmCancel" type="button">Cancel</button>
+            <button class="btn danger" id="confirmGo" type="button">Delete</button>
+        </div>
+    </section>
+
+    <section class="action" id="actionCard" hidden>
+        <button class="btn danger" id="deleteButton" type="button">Delete all&hellip;</button>
+        <p class="hint" id="actionHint">You'll be asked to confirm before anything is deleted.</p>
+    </section>
+
+    <details class="filters" id="filters" hidden>
+        <summary><span class="t">Only delete some</span><span class="count" id="filterSummary"></span></summary>
+        <div class="body">
+            <div class="field">
+                <label for="includeWords">Contains any of these words</label>
+                <input id="includeWords" type="text" placeholder="giveaway, first!, sub4sub" autocomplete="off" spellcheck="false" aria-describedby="includeHint">
+                <p class="hint" id="includeHint">Whole words or phrases, separated by commas.</p>
+            </div>
+            <div class="field">
+                <label for="excludeWords">But keep anything that mentions</label>
+                <input id="excludeWords" type="text" placeholder="thanks, my channel" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="two">
+                <div class="field">
+                    <label for="afterDate">Posted on or after</label>
+                    <input id="afterDate" type="date">
+                </div>
+                <div class="field">
+                    <label for="beforeDate">Posted before</label>
+                    <input id="beforeDate" type="date">
+                </div>
+            </div>
+            <label class="check"><input id="exportCsv" type="checkbox"> Save a copy (CSV file) first</label>
+            <p class="error" id="filterError" role="alert" hidden></p>
+            <div class="row">
+                <button class="btn ghost" id="previewButton" type="button">Preview</button>
+                <button class="linkish" id="clearFilters" type="button">Clear</button>
+            </div>
+            <p class="hint" id="previewHint">Preview counts what matches and deletes nothing.</p>
+        </div>
+    </details>
+
+    <footer class="foot">
+        <span id="version"></span>
+        <span>
+            <a id="helpLink" href="https://github.com/ian-campbell/Erasure#readme" target="_blank" rel="noopener">Help</a>
+            &middot;
+            <a id="sourceLink" href="https://github.com/ian-campbell/Erasure" target="_blank" rel="noopener">Source on GitHub</a>
+        </span>
+    </footer>
+
     <script src="popup.js"></script>
 </body>
 

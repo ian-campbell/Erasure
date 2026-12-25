@@ -20,102 +20,118 @@
     body {
         margin: 0;
         padding: 0 0 2px;
-        width: 360px;
+        width: 405px;
         background-color: var(--bg);
         color: var(--text);
-        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font: 14.5px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     [hidden] { display: none !important; }
     button { font: inherit; color: inherit; cursor: pointer; }
     button:disabled { cursor: default; opacity: .45; }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-    .top { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
-    .top img { width: 20px; height: 20px; }
-    .top h1 { margin: 0; font-weight: 600; font-size: 14px; flex: 1; }
+    /* Chrome stops a popup at 600px. With "Only delete some" open this one is
+       taller and scrolls; a bar that is always drawn shows that there is more.
+       Where Chrome does not widen the popup for the bar (a Mac's default), the
+       bar takes its 8px from the right margin: nothing may scroll sideways. */
+    html { overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-thumb { background: #5c5c5c; border-radius: 4px; }
 
-    .pages { list-style: none; margin: 0 14px; padding: 0; border: 1px solid var(--line);
-        border-radius: 8px; overflow: hidden; background: var(--panel); }
-    .pages li { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 38px;
-        border-top: 1px solid var(--line); }
+    .top { display: flex; align-items: center; gap: 9px; padding: 14px 16px 11px; }
+    .top img { width: 23px; height: 23px; }
+    .top h1 { margin: 0; font-weight: 600; font-size: 15.5px; flex: 1; }
+
+    /* each row is one button, as wide and as high as the row */
+    .pages { list-style: none; margin: 0 16px; padding: 0; border: 1px solid var(--line);
+        border-radius: 9px; overflow: hidden; background: var(--panel); }
+    .pages li { border-top: 1px solid var(--line); }
     .pages li:first-child { border-top: 0; }
-    .pages .label { flex: 1; }
-    .pages .open { background: none; border: 0; padding: 4px 0; color: var(--blue); font-size: 12.5px; }
-    .pages .open:hover { text-decoration: underline; }
     .pages li.here { box-shadow: inset 3px 0 0 var(--blue-fill); background: #323946; }
-    .chip { font-size: 11px; color: #d5e4ff; background: rgba(70, 136, 241, .28); border-radius: 999px;
-        padding: 1px 8px; }
+    .pages .page { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 43px;
+        padding: 0 14px; border: 0; background: none; text-align: left; }
+    .pages li:first-child .page { border-radius: 8px 8px 0 0; }
+    .pages li:last-child .page { border-radius: 0 0 8px 8px; }
+    .pages .page:hover:not(:disabled) { background: #373737; }
+    .pages .page:active:not(:disabled) { background: #3f3f3f; }
+    .pages .page:disabled { opacity: 1; }
+    .pages .page:focus-visible { outline-offset: -2px; }
+    .pages .label { flex: 1; }
+    .pages .open { color: var(--blue); font-size: 14px; }
+    .pages .page:hover .open { text-decoration: underline; }
+    .chip { font-size: 12.5px; color: #d5e4ff; background: rgba(70, 136, 241, .28); border-radius: 999px;
+        padding: 1px 9px; }
 
-    .hint { color: var(--muted); font-size: 12px; margin: 8px 2px 0; }
-    .off-page { margin: 12px 16px 0; font-size: 12.5px; color: #dcdcdc; }
-    .error { color: #ff8a80; font-size: 12.5px; margin: 10px 0 0; }
+    .hint { color: var(--muted); font-size: 13.5px; margin: 9px 2px 0; }
+    .off-page { margin: 14px 18px 0; font-size: 14px; color: #dcdcdc; }
+    .error { color: #ff8a80; font-size: 14px; margin: 11px 0 0; }
 
-    .btn { display: block; width: 100%; border: 0; border-radius: 8px; padding: 11px 12px;
-        font-weight: 600; font-size: 14px; color: #fff; text-align: center; }
+    .btn { display: block; width: 100%; border: 0; border-radius: 9px; padding: 12px 14px;
+        font-weight: 600; font-size: 15.5px; color: #fff; text-align: center; }
     .btn:hover:not(:disabled) { filter: brightness(1.12); }
     .btn:active:not(:disabled) { opacity: .8; }
     .btn.danger { background: var(--red); }
     .btn.ghost { background: transparent; border: 1px solid #5a5a5a; color: var(--text); }
-    .btn.stop { width: auto; flex: none; padding: 7px 18px; font-size: 13px; background: transparent;
+    .btn.stop { width: auto; flex: none; padding: 8px 20px; font-size: 14.5px; background: transparent;
         border: 1px solid var(--red); color: #ff8a80; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row .btn { flex: 1; padding: 9px 10px; font-size: 13px; }
+    .row { display: flex; gap: 9px; align-items: center; }
+    .row .btn { flex: 1; padding: 10px 11px; font-size: 14.5px; }
     .row .btn.stop { flex: none; }
     .grow { flex: 1; }
 
-    .action { margin: 12px 14px 0; }
+    .action { margin: 14px 16px 0; }
 
-    .confirm { margin: 12px 14px 0; border: 1px solid var(--red); border-radius: 8px; padding: 12px;
+    .confirm { margin: 14px 16px 0; border: 1px solid var(--red); border-radius: 9px; padding: 14px;
         background: rgba(217, 58, 47, .12); }
-    .confirm strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .confirm p { margin: 4px 0 10px; color: #dcdcdc; font-size: 12.5px; }
-    .confirm ul { margin: 4px 0 0; padding: 0 0 0 16px; font-size: 12.5px; overflow-wrap: anywhere; }
+    .confirm strong { display: block; font-size: 15.5px; margin-bottom: 2px; }
+    .confirm p { margin: 5px 0 11px; color: #dcdcdc; font-size: 14px; }
+    .confirm ul { margin: 5px 0 0; padding: 0 0 0 18px; font-size: 14px; overflow-wrap: anywhere; }
 
-    .progress { margin: 12px 14px 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    .progress { margin: 14px 16px 0; border: 1px solid var(--line); border-radius: 9px; padding: 14px;
         background: var(--panel); }
-    .progress .big { font-size: 24px; font-weight: 700; line-height: 1.15; }
-    .meta { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
-    .bar { height: 4px; border-radius: 2px; background: #474747; margin: 10px 0 12px; overflow: hidden; }
-    .bar i { display: block; height: 100%; width: 36%; background: var(--blue-fill); border-radius: 2px;
+    .progress .big { font-size: 27px; font-weight: 700; line-height: 1.15; }
+    .meta { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+    .bar { height: 5px; border-radius: 3px; background: #474747; margin: 11px 0 14px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 36%; background: var(--blue-fill); border-radius: 3px;
         animation: slide 1.6s ease-in-out infinite alternate; }
     @keyframes slide { from { margin-left: 0; } to { margin-left: 64%; } }
     @media (prefers-reduced-motion: reduce) { .bar i { animation: none; margin-left: 32%; } }
 
-    .result { margin: 12px 14px 0; padding: 9px 11px; border-radius: 8px; font-size: 12.5px;
+    .result { margin: 14px 16px 0; padding: 10px 12px; border-radius: 9px; font-size: 14px;
         background: rgba(70, 136, 241, .16); border: 1px solid rgba(70, 136, 241, .45);
         overflow-wrap: anywhere; }
     .result.bad { background: rgba(217, 58, 47, .12); border-color: var(--red); }
-    .result b { display: block; font-size: 13.5px; }
-    .result ul { margin: 4px 0 0; padding: 0 0 0 16px; color: #dcdcdc; }
+    .result b { display: block; font-size: 15px; }
+    .result ul { margin: 5px 0 0; padding: 0 0 0 18px; color: #dcdcdc; }
     .result li::first-letter { text-transform: uppercase; }
 
-    .filters { margin: 12px 14px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-    .filters summary { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer;
-        list-style: none; border-radius: 8px; }
+    .filters { margin: 14px 16px 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+    .filters summary { display: flex; align-items: center; gap: 9px; padding: 10px 14px; cursor: pointer;
+        list-style: none; border-radius: 9px; }
     .filters summary::-webkit-details-marker { display: none; }
     .filters summary .t { flex: 1; font-weight: 600; }
-    .filters summary .count { color: var(--blue); font-size: 12px; }
-    .filters summary::after { content: ""; width: 7px; height: 7px; margin: 0 3px 0 2px; flex: none;
+    .filters summary .count { color: var(--blue); font-size: 13.5px; }
+    .filters summary::after { content: ""; width: 8px; height: 8px; margin: 0 3px 0 2px; flex: none;
         border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-    .filters[open] summary::after { transform: rotate(45deg); margin-top: -4px; }
-    .filters .body { padding: 2px 12px 12px; border-top: 1px solid var(--line); }
-    .field { margin-top: 10px; min-width: 0; }
-    .field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .filters[open] summary::after { transform: rotate(45deg); margin-top: -5px; }
+    .filters .body { padding: 2px 14px 14px; border-top: 1px solid var(--line); }
+    .field { margin-top: 11px; min-width: 0; }
+    .field label { display: block; color: var(--muted); font-size: 13.5px; margin-bottom: 5px; }
     .field input { display: block; width: 100%; background: #1b1b1b; border: 1px solid var(--line);
-        border-radius: 6px; padding: 6px 9px; color: var(--text); font: inherit; font-size: 12.5px;
-        min-height: 31px; }
+        border-radius: 7px; padding: 7px 10px; color: var(--text); font: inherit; font-size: 14px;
+        min-height: 35px; }
     .field input::placeholder { color: #7c7c7c; }
-    .two { display: flex; gap: 8px; }
+    .two { display: flex; gap: 9px; }
     .two .field { flex: 1; }
-    .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; }
-    .check input { margin: 0; accent-color: var(--blue-fill); }
-    .filters .row { margin-top: 12px; }
-    .linkish { background: none; border: 0; padding: 6px 4px; color: var(--blue); font-size: 12.5px; flex: none; }
+    .check { display: flex; align-items: center; gap: 9px; margin-top: 14px; font-size: 14px; }
+    .check input { margin: 0; width: 15px; height: 15px; accent-color: var(--blue-fill); }
+    .filters .row { margin-top: 14px; }
+    .linkish { background: none; border: 0; padding: 7px 5px; color: var(--blue); font-size: 14px; flex: none; }
     .linkish:hover:not(:disabled) { text-decoration: underline; }
-    .result .linkish { display: block; padding: 6px 0 0; }
+    .result .linkish { display: block; padding: 7px 0 0; }
 
-    .foot { display: flex; justify-content: space-between; padding: 11px 16px 10px; color: #8d8d8d;
-        font-size: 11.5px; }
+    .foot { display: flex; justify-content: space-between; padding: 12px 18px 11px; color: #8d8d8d;
+        font-size: 13px; }
     .foot a { color: inherit; }
     </style>
 </head>
@@ -128,19 +144,25 @@
 
     <ul class="pages" id="pages">
         <li data-kind="comments">
-            <span class="label">Comments</span>
-            <span class="chip" hidden></span>
-            <button class="open" type="button" aria-label="Open your comment history">Open &#8599;</button>
+            <button class="page" type="button">
+                <span class="label">Comments</span>
+                <span class="chip" hidden></span>
+                <span class="open">Open <span aria-hidden="true">&#8599;</span></span>
+            </button>
         </li>
         <li data-kind="live_chat">
-            <span class="label">Live chats</span>
-            <span class="chip" hidden></span>
-            <button class="open" type="button" aria-label="Open your live chat history">Open &#8599;</button>
+            <button class="page" type="button">
+                <span class="label">Live chats</span>
+                <span class="chip" hidden></span>
+                <span class="open">Open <span aria-hidden="true">&#8599;</span></span>
+            </button>
         </li>
         <li data-kind="posts">
-            <span class="label">Community posts</span>
-            <span class="chip" hidden></span>
-            <button class="open" type="button" aria-label="Open your community post history">Open &#8599;</button>
+            <button class="page" type="button">
+                <span class="label">Community posts</span>
+                <span class="chip" hidden></span>
+                <span class="open">Open <span aria-hidden="true">&#8599;</span></span>
+            </button>
         </li>
     </ul>
 

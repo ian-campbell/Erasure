@@ -11,8 +11,8 @@ open source (MIT).
 
 ## How to use it
 
-1. Click the extension icon and press **Open** next to Comments, Live chats or
-   Community posts. Your history page opens in a new tab.
+1. Click the extension icon, then click **Comments**, **Live chats** or
+   **Community posts**. Your history page opens in a new tab.
 2. When the page has loaded, click the icon again and press **Delete all…**.
    You are asked to confirm before anything is deleted.
 3. Keep that tab in front while it works: the page only loads more of your

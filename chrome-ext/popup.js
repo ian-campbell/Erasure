@@ -353,6 +353,8 @@ function render() {
     chip.hidden = !here;
     setText(chip, running ? "running" : "this tab");
     rows[i].querySelector(".open").hidden = here;
+    // the row is a button that opens its page: there is nothing to open here
+    rows[i].querySelector(".page").disabled = here;
   }
 
   $("offPage").hidden = !!page || running;
@@ -722,15 +724,33 @@ $("clearFilters").addEventListener("click", function () {
   render();
 });
 
+/* A click anywhere on a row opens that row's history page in a new tab. The
+   row of the page this tab already shows opens nothing, and neither does the
+   second click of a double click: one tab is enough. */
 $("pages").addEventListener("click", function (event) {
-  var button = event.target.closest ? event.target.closest(".open") : null;
-  if (!button) {
+  var row = event.target.closest ? event.target.closest("li[data-kind]") : null;
+  if (!row || event.detail > 1) {
     return;
   }
-  var kind = button.parentNode.getAttribute("data-kind");
-  if (PAGES[kind]) {
+  var kind = row.getAttribute("data-kind");
+  if (PAGES[kind] && kind !== state.kind) {
     chrome.tabs.create({ active: true, url: PAGES[kind].open });
   }
+});
+
+/* Chrome stops a popup at 600px, and with "Only delete some" open this one is
+   taller than that. Opened by hand, the panel is scrolled into view, down to
+   its Preview button. Opened because filters were remembered, the popup
+   starts at its top like every other time. */
+var filtersOpenedByHand = false;
+$("filters").querySelector("summary").addEventListener("click", function () {
+  filtersOpenedByHand = true;
+});
+$("filters").addEventListener("toggle", function () {
+  if (filtersOpenedByHand && $("filters").open) {
+    $("filters").scrollIntoView({ block: "nearest" });
+  }
+  filtersOpenedByHand = false;
 });
 
 $("deleteButton").addEventListener("click", showConfirm);

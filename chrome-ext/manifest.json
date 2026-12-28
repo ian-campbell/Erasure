@@ -1,7 +1,7 @@
 {
     "name": "YouTube Comment Deleter",
     "version": "2.3.0",
-    "description": "Clear your YouTube comment history",
+    "description": "Delete your YouTube comments, live chats and community post activity: all of them, or only the ones you choose.",
     "permissions": ["activeTab", "scripting"],
     "action": {
         "default_popup": "popup.html",

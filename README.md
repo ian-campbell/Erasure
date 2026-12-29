@@ -1,6 +1,6 @@
 # Erasure
 
-Delete your YouTube comment history: all of it, or only the part you choose.
+Delete your YouTube comment history.
 
 Add the YouTube Comment Deleter Chrome extension:
 https://chromewebstore.google.com/detail/youtube-comment-deleter/lkhceldiinefjkocccdmpgheheeddfmb
@@ -18,40 +18,6 @@ open source (MIT).
 3. Keep that tab in front while it works: the page only loads more of your
    history while it is showing. Progress is shown in the popup and in a small
    bar at the bottom right of the page; either one has a **Stop** button.
-
-Deleting is permanent. Erasure only presses the same delete button you could
-press yourself, one item after another, and waits for Google to confirm each
-one.
-
-## Deleting only some items
-
-Open **Only delete some** in the popup:
-
-- **Contains any of these words**: only items whose text contains at least
-  one of the words or phrases are deleted. Separate them with commas. Capital
-  letters do not matter, but only whole words count: `first` does not match
-  `firstly`, so list every form you mean. (Where a script puts no spaces
-  between words, as in Chinese or Japanese, and in Korean, a word counts
-  wherever it appears.)
-- **But keep anything that mentions**: items showing any of these words are
-  never deleted. This filter is generous. It looks at everything on the item,
-  the video title included, also inside longer words, and it ignores accents:
-  `mom` also protects `moment`, and `cafe` protects `café`.
-- **Posted on or after / Posted before**: only items inside the date range
-  are deleted. The first day is included, the second is not, so
-  `2023-01-01` to `2024-01-01` means all of 2023.
-- **Preview** goes through your whole history and counts what matches. It
-  deletes nothing, so it is a good way to try your filters first.
-- **Save a copy (CSV file) first** downloads a spreadsheet of the items
-  (date, time, text, video, link) before any of them is deleted. Tick it and
-  press Preview to get the copy without deleting anything. If the file does
-  not turn up, Chrome may be asking whether the page may download several
-  files: allow it, then press **Save copy again** in the bar on the page.
-
-When Erasure cannot tell whether an item matches, it keeps the item. An item
-whose text or date cannot be read is left alone and counted in the summary at
-the end. Word filters read best when the page is in English; if they cannot
-read your page, the popup offers to reload it in English.
 
 ## Without the extension
 
@@ -72,10 +38,6 @@ window.__erasureOptions = {
 };
 // ...then paste script.js
 ```
-
-An option that is misspelled, empty or impossible stops the run before it
-starts instead of being ignored. The script refuses to run on any page other
-than the three history pages.
 
 ## Development
 
